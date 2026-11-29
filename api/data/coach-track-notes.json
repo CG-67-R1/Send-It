@@ -200,7 +200,9 @@
         "the bend motorsport park",
         "the bend"
       ],
-      "layoutMatch": [],
+      "layoutMatch": [
+        "international"
+      ],
       "lengthKm": 4.95,
       "turnCount": 18,
       "direction": "",
@@ -217,7 +219,9 @@
         "the bend motorsport park",
         "the bend"
       ],
-      "layoutMatch": [],
+      "layoutMatch": [
+        "gt"
+      ],
       "lengthKm": 7.77,
       "turnCount": 35,
       "direction": "",
