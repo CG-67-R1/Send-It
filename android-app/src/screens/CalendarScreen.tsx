@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Calendar from 'expo-calendar';
-import { apiFetch, CALENDAR_URL } from '../../constants/api';
+import { apiFetch, CALENDAR_URL, DEFAULT_API_TIMEOUT_MS, wakeApi } from '../../constants/api';
 import { releasePackId } from '../../constants/releasePack';
 import { safeOpenUrl } from '../utils/safeOpenUrl';
 import {
@@ -198,9 +198,11 @@ export function CalendarScreen() {
     else setLoading(true);
     setError(null);
     try {
+      // Render idle starts often take 15–60s; a 15s abort leaves Events empty.
+      await wakeApi();
       const url = isRefresh ? `${CALENDAR_URL}?refresh=1` : CALENDAR_URL;
       const res = await apiFetch(url, {
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(DEFAULT_API_TIMEOUT_MS),
         cache: 'no-store',
       });
       const data = await res.json();
