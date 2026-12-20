@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -106,9 +106,22 @@ export function TrackWalkScreen() {
   const [exporting, setExporting] = useState(false);
   const [sendingCoach, setSendingCoach] = useState(false);
 
+  const trackIdRef = useRef(trackId);
+  trackIdRef.current = trackId;
+
   useEffect(() => {
     const id = route.params?.initialTrackId;
     if (!id) return;
+    if (trackIdRef.current && trackIdRef.current !== id) {
+      setEntries([]);
+      setAddingMode(null);
+      setDraftText('');
+      setDraftCornerId(null);
+      setDraftDirection(null);
+      setDraftNickname('');
+      setDraftPhotos([]);
+      setShowFinishModal(false);
+    }
     setTrackId(id);
     if (route.params?.otherContext) setOtherContext(route.params.otherContext);
   }, [route.params?.initialTrackId, route.params?.otherContext]);
@@ -194,11 +207,16 @@ export function TrackWalkScreen() {
   }, [resetDraft]);
 
   const handleSelectTrack = useCallback((track: TrackDefinition) => {
+    if (trackId && trackId !== track.id) {
+      setEntries([]);
+      resetDraft();
+      setShowFinishModal(false);
+    }
     setTrackId(track.id);
     if (track.id === 'other') {
       setOtherContext(DEFAULT_OTHER_CONTEXT);
     }
-  }, []);
+  }, [trackId, resetDraft]);
 
   const handleSelectCorner = useCallback(
     (corner: CornerDefinition) => {
@@ -259,7 +277,19 @@ export function TrackWalkScreen() {
         Alert.alert('Direction', 'Select turn direction for this corner.');
         return;
       }
-      const photoUris = draftPhotos.length ? await persistTrackWalkPhotos(draftPhotos) : undefined;
+      let photoUris: string[] | undefined;
+      if (draftPhotos.length) {
+        try {
+          photoUris = await persistTrackWalkPhotos(draftPhotos);
+        } catch {
+          Alert.alert('Photos', 'Could not save photo. Try again.');
+          return;
+        }
+        if (photoUris.length !== draftPhotos.length) {
+          Alert.alert('Photos', 'Could not save photo. Try again.');
+          return;
+        }
+      }
       setEntries((prev) => [
         ...prev,
         {
