@@ -18,6 +18,11 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const STATIC_PATH = join(__dirname, 'data', 'calendar-static.json');
 const AU_EVENTS_PATH = join(__dirname, 'data', 'au-road-race-events.json');
+// Render ignores cache-only commits, so the live API would otherwise keep serving
+// the JSON from the last code deploy. Pull the weekly git cache at runtime.
+const AU_EVENTS_REMOTE_DEFAULT =
+  'https://raw.githubusercontent.com/CG-67-R1/Send-It/main/api/data/au-road-race-events.json';
+const AU_EVENTS_MIN_COUNT = 10;
 const SPORTS_DB_KEY = '123';
 const WSBK_LEAGUE_ID = '4454';
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -134,47 +139,103 @@ function normalizeStaticEvent(series, ev) {
  *   source_id, source_url, entry_url, discipline, notes
  * }
  */
-function loadAuEvents() {
+function parseAuEventsPayload(raw) {
   try {
-    const raw = readFileSync(AU_EVENTS_PATH, 'utf8');
     const data = JSON.parse(raw);
-    const list = Array.isArray(data) ? data : (data.events || []);
-    if (!Array.isArray(list)) return [];
-    // Drop MA/SCB duplicates even if the cache was written before gov-aware dedupe.
-    const deduped = dedupeEvents(list);
-    return deduped
-      .filter((ev) => ['road_race', 'track_day'].includes((ev.discipline || '').toLowerCase()))
-      .map((ev) => {
-        const name = ev.name || 'Road race event';
-        const organiser = ev.organiser || '';
-        const discipline = (ev.discipline || '').toLowerCase();
-        const isTrackDay = discipline === 'track_day';
-        const isASBK =
-          !isTrackDay &&
-          (/asbk/i.test(name) ||
-            /asbk/i.test(organiser) ||
-            /australian superbike/i.test(name));
-        const series = isASBK ? 'asbk' : isTrackDay ? 'au_track_day' : 'au_club';
-        return {
-          series,
-          seriesLabel: isASBK ? 'ASBK' : isTrackDay ? 'Track Day' : organiser || 'AU Road Race',
-          title: name,
-          venue: ev.venue || null,
-          country: localCountryLabel(),
-          startDate: ev.start_date,
-          endDate: ev.end_date || ev.start_date,
-          url: ev.entry_url || ev.source_url || null,
-          state: ev.state || null,
-          organiser: organiser || null,
-          notes: ev.notes || null,
-          detailTier: 'full',
-          confidence: ev.confidence || 'high',
-        };
-      })
-      .filter((ev) => ev.startDate);
+    const events = Array.isArray(data) ? data : data?.events;
+    if (!Array.isArray(events)) return null;
+    return {
+      updatedAt: !Array.isArray(data) && typeof data?.updatedAt === 'string' ? data.updatedAt : '',
+      events,
+    };
   } catch {
-    return [];
+    return null;
   }
+}
+
+function auCacheIsUsable(payload) {
+  return Boolean(payload && Array.isArray(payload.events) && payload.events.length >= AU_EVENTS_MIN_COUNT);
+}
+
+function readLocalAuEventsPayload() {
+  try {
+    return parseAuEventsPayload(readFileSync(AU_EVENTS_PATH, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function fetchRemoteAuEventsPayload() {
+  const configured = process.env.AU_EVENTS_CACHE_URL;
+  if (configured === 'off') return null;
+  const url = (configured && configured.trim()) || AU_EVENTS_REMOTE_DEFAULT;
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'RoadRaceCalendar/1.0', Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    return parseAuEventsPayload(await res.text());
+  } catch (e) {
+    console.error('Calendar: remote AU cache fetch failed', e.message);
+    return null;
+  }
+}
+
+function pickAuEventsPayload(localPayload, remotePayload) {
+  const localOk = auCacheIsUsable(localPayload);
+  const remoteOk = auCacheIsUsable(remotePayload);
+  if (
+    remoteOk &&
+    (!localOk || (remotePayload.updatedAt && remotePayload.updatedAt > (localPayload.updatedAt || '')))
+  ) {
+    return remotePayload;
+  }
+  if (localOk) return localPayload;
+  if (remoteOk) return remotePayload;
+  return localPayload || remotePayload || { updatedAt: '', events: [] };
+}
+
+function mapAuEvents(list) {
+  // Drop MA/SCB duplicates even if the cache was written before gov-aware dedupe.
+  const deduped = dedupeEvents(list);
+  return deduped
+    .filter((ev) => ['road_race', 'track_day'].includes((ev.discipline || '').toLowerCase()))
+    .map((ev) => {
+      const name = ev.name || 'Road race event';
+      const organiser = ev.organiser || '';
+      const discipline = (ev.discipline || '').toLowerCase();
+      const isTrackDay = discipline === 'track_day';
+      const isASBK =
+        !isTrackDay &&
+        (/asbk/i.test(name) ||
+          /asbk/i.test(organiser) ||
+          /australian superbike/i.test(name));
+      const series = isASBK ? 'asbk' : isTrackDay ? 'au_track_day' : 'au_club';
+      return {
+        series,
+        seriesLabel: isASBK ? 'ASBK' : isTrackDay ? 'Track Day' : organiser || 'AU Road Race',
+        title: name,
+        venue: ev.venue || null,
+        country: localCountryLabel(),
+        startDate: ev.start_date,
+        endDate: ev.end_date || ev.start_date,
+        url: ev.entry_url || ev.source_url || null,
+        state: ev.state || null,
+        organiser: organiser || null,
+        notes: ev.notes || null,
+        detailTier: 'full',
+        confidence: ev.confidence || 'high',
+      };
+    })
+    .filter((ev) => ev.startDate);
+}
+
+async function loadAuEvents() {
+  const localPayload = readLocalAuEventsPayload();
+  const remotePayload = await fetchRemoteAuEventsPayload();
+  const chosen = pickAuEventsPayload(localPayload, remotePayload);
+  return mapAuEvents(chosen.events || []);
 }
 
 /**
@@ -333,7 +394,7 @@ export async function getCalendarEvents(bypassCache = false, packId = null) {
   const australia = (staticData.australia || []).map((e) =>
     normalizeStaticEvent('asbk', { ...e, series: 'asbk', seriesLabel: 'ASBK' })
   );
-  const auClubFromFile = loadAuEvents();
+  const auClubFromFile = await loadAuEvents();
   const auClubStatic = (staticData.australia_club || []).map((e) =>
     normalizeStaticEvent(e.series || 'au_club', { ...e, seriesLabel: e.seriesLabel || 'AU Road Race' })
   );
