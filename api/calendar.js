@@ -2,6 +2,8 @@
  * Calendar aggregation: MotoGP + WorldSBK + Australian road racing.
  * - MotoGP & Australia: from static JSON (curated, update when calendars are released).
  * - WorldSBK: from TheSportsDB free API (league id 4454), grouped by round.
+ *   Fetch the current season and the next one so Events still lists rounds after
+ *   the static current-year calendar has finished.
  */
 import fetch from 'node-fetch';
 import { readFileSync } from 'fs';
@@ -98,12 +100,20 @@ function worldsbkEventKey(ev) {
 
 function mergeWorldsbk(staticRounds, liveRounds) {
   const staticNorm = (staticRounds || []).map((e) =>
-    normalizeStaticEvent('worldsbk', { ...e, seriesLabel: 'WorldSBK' })
+    e?.series === 'worldsbk' && e.startDate
+      ? e
+      : normalizeStaticEvent('worldsbk', { ...e, seriesLabel: e?.seriesLabel || 'WorldSBK' })
   );
   if (!staticNorm.length) return liveRounds;
   const keys = new Set(staticNorm.map(worldsbkEventKey));
   const extras = (liveRounds || []).filter((e) => e.startDate && !keys.has(worldsbkEventKey(e)));
   return [...staticNorm, ...extras];
+}
+
+/** Current season plus next season. WorldSBK publishes the following year before 1 January. */
+export function worldsbkSeasonsToFetch(now = new Date()) {
+  const year = now.getFullYear();
+  return [String(year), String(year + 1)];
 }
 
 function normalizeStaticEvent(series, ev) {
@@ -179,7 +189,8 @@ function loadAuEvents() {
 
 /**
  * Fetch WorldSBK from TheSportsDB; group by round (one entry per weekend).
- * Static 2026 rounds are the source of truth; this fills gaps only.
+ * Static rounds stay the source of truth for dates they already list; live
+ * rounds fill gaps and the next season.
  */
 async function fetchWorldSBK(season) {
   const year = season || String(new Date().getFullYear());
@@ -225,6 +236,17 @@ async function fetchWorldSBK(season) {
     console.error('Calendar: WorldSBK fetch failed', e.message);
     return [];
   }
+}
+
+async function fetchWorldSBKRounds(now = new Date()) {
+  const seasons = worldsbkSeasonsToFetch(now);
+  const lists = await Promise.all(seasons.map((season) => fetchWorldSBK(season)));
+  const byStart = new Map();
+  for (const round of lists.flat()) {
+    if (!round?.startDate) continue;
+    if (!byStart.has(round.startDate)) byStart.set(round.startDate, round);
+  }
+  return [...byStart.values()].sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
 }
 
 function seriesForUkSource(src) {
@@ -286,7 +308,7 @@ function mergeCalendarEvents(base, overlay) {
  * UK pack only: British national rounds, world championships, and official
  * calendar links. Does not load the Australian scraper or Australian club list.
  */
-function getUkCalendarEvents(bypassCache) {
+async function getUkCalendarEvents(bypassCache) {
   if (!bypassCache && ukCache.data && Date.now() - ukCache.ts < CACHE_TTL_MS) {
     return ukCache.data;
   }
@@ -296,9 +318,12 @@ function getUkCalendarEvents(bypassCache) {
     mapDatedEvents('motogp', world.motogp, 'MotoGP'),
     mapDatedEvents('motogp', fromPack.motogp, 'MotoGP')
   );
-  const worldsbk = mergeCalendarEvents(
-    mapDatedEvents('worldsbk', world.worldsbk, 'WorldSBK'),
-    mapDatedEvents('worldsbk', fromPack.worldsbk, 'WorldSBK')
+  const worldsbk = mergeWorldsbk(
+    mergeCalendarEvents(
+      mapDatedEvents('worldsbk', world.worldsbk, 'WorldSBK'),
+      mapDatedEvents('worldsbk', fromPack.worldsbk, 'WorldSBK')
+    ),
+    await fetchWorldSBKRounds()
   );
   const national = [
     ...mapDatedEvents('bsb', fromPack.national, 'BSB'),
@@ -338,7 +363,7 @@ export async function getCalendarEvents(bypassCache = false, packId = null) {
     normalizeStaticEvent(e.series || 'au_club', { ...e, seriesLabel: e.seriesLabel || 'AU Road Race' })
   );
   const auClub = [...auClubFromFile, ...auClubStatic];
-  const worldsbk = mergeWorldsbk(staticData.worldsbk || [], await fetchWorldSBK());
+  const worldsbk = mergeWorldsbk(staticData.worldsbk || [], await fetchWorldSBKRounds());
   const all = [
     // Highest interest: Aussie national + club/state road-race events
     ...auClub,
