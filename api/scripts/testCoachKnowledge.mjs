@@ -26,6 +26,14 @@ const bend = trackNotesForQuery('setup for the bend', 'au');
 assert('The Bend asks for a layout', bend.includes('Ask which layout'));
 assert('The Bend does not dump hands before a layout', !bend.includes('T1 '));
 
+const bendGt = trackNotesForQuery('turn 1 at the bend gt circuit', 'au');
+assert('The Bend GT layout is selected when named', bendGt.includes('GT Circuit'));
+assert('The Bend GT turn 1 hand is copied', bendGt.includes('T1 right'));
+assert('The Bend GT named layout does not ask again', !bendGt.includes('Ask which layout'));
+
+const bendGtShort = trackNotesForQuery('turn 1 the bend gt', 'au');
+assert('The Bend GT short name is selected when venue is present', bendGtShort.includes('T1 right'));
+
 const gardner = trackNotesForQuery('turn 1 at gardner', 'au');
 assert('Gardner layout is selected', gardner.includes('Gardner'));
 assert('Gardner turn 1 hand is copied', gardner.includes('T1 left'));

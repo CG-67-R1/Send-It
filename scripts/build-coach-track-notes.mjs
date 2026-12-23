@@ -28,6 +28,7 @@ const GENERIC_LAYOUT_WORDS = new Set([
   'raceway',
   'layout',
 ]);
+const LAYOUT_WORD_EXCEPTIONS = new Set(['gt', 'international']);
 
 async function load(rel) {
   return JSON.parse(await fs.readFile(path.join(ROOT, rel), 'utf8'));
@@ -64,7 +65,9 @@ function unique(list) {
 function layoutTokens(name) {
   return phrase(name)
     .split(' ')
-    .filter((word) => word.length >= 3 && !GENERIC_LAYOUT_WORDS.has(word));
+    .filter(
+      (word) => LAYOUT_WORD_EXCEPTIONS.has(word) || (word.length >= 3 && !GENERIC_LAYOUT_WORDS.has(word))
+    );
 }
 
 function verificationKey(id, layoutName = '') {

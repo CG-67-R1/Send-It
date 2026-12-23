@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 
 const NOTES_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'coach-track-notes.json');
 
-const WEAK_LAYOUT = new Set(['west', 'east', 'gt']);
+const WEAK_LAYOUT = new Set(['west', 'east', 'gt', 'international']);
 const TYRE_PATTERN =
   /\b(tyre|tire|pressure|pressures|psi|bar|wear|compound|slick|slicks|cold|hot|grip|tear)\b/i;
 
