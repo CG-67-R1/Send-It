@@ -1,7 +1,7 @@
 /**
  * Calendar aggregation: MotoGP + WorldSBK + Australian road racing.
  * - MotoGP & Australia: from static JSON (curated, update when calendars are released).
- * - WorldSBK: from TheSportsDB free API (league id 4454), grouped by round.
+ * - WorldSBK: static JSON is the source of truth; TheSportsDB fills gaps only.
  */
 import fetch from 'node-fetch';
 import { readFileSync } from 'fs';
@@ -179,7 +179,7 @@ function loadAuEvents() {
 
 /**
  * Fetch WorldSBK from TheSportsDB; group by round (one entry per weekend).
- * Static 2026 rounds are the source of truth; this fills gaps only.
+ * Static rounds are the source of truth; this fills gaps only.
  */
 async function fetchWorldSBK(season) {
   const year = season || String(new Date().getFullYear());

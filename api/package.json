@@ -17,6 +17,7 @@
     "test-trivia": "node scripts/testTriviaSelection.mjs",
     "test-coach-model": "node scripts/testCoachModel.mjs",
     "test-coach-track-notes": "node scripts/testCoachTrackNotesHands.mjs",
+    "test-calendar-season": "node scripts/testCalendarSeason.mjs",
     "compare-coach-models": "node scripts/compareCoachModels.mjs",
     "build-rider-ai-knowledge": "node ../scripts/build-rider-ai-knowledge.mjs",
     "validate-packs": "node ../scripts/validate-packs.mjs",

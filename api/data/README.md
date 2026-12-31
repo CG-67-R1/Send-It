@@ -3,7 +3,7 @@
 The **What's On** calendar combines:
 
 1. **MotoGP** – from `calendar-static.json` (curated). There is no public MotoGP calendar API; update this file when the new season calendar is published (e.g. from [motogp.com/en/calendar](https://www.motogp.com/en/calendar)).
-2. **WorldSBK** – fetched live from [TheSportsDB](https://www.thesportsdb.com) free API (league id 4454). No manual update needed; the API returns the current season.
+2. **WorldSBK** – from `calendar-static.json` (curated). TheSportsDB fills gaps for the current season only, so the next season must be added here when the official calendar is published.
 3. **ASBK** – from `calendar-static.json` → `australia` (curated national Australian Superbike Championship rounds).
 4. **Australian club/state road racing** – from `au-road-race-events.json`, produced by a scraper that uses `au-road-race-sources.json` as its source list and filters to road-race discipline.
 
