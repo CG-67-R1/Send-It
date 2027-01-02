@@ -162,6 +162,127 @@
       "endDate": "2026-10-18",
       "url": "https://www.britishsuperbike.com/calendar/2026",
       "notes": "Provisional 2026 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 1 – Oulton Park",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Oulton Park",
+      "country": "United Kingdom",
+      "startDate": "2027-05-01",
+      "endDate": "2027-05-03",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 2 – Donington Park GP",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Donington Park",
+      "country": "United Kingdom",
+      "startDate": "2027-05-21",
+      "endDate": "2027-05-23",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 3 – Knockhill",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Knockhill",
+      "country": "United Kingdom",
+      "startDate": "2027-06-18",
+      "endDate": "2027-06-20",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 4 – Snetterton",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Snetterton",
+      "country": "United Kingdom",
+      "startDate": "2027-07-02",
+      "endDate": "2027-07-04",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 5 – Brands Hatch GP",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Brands Hatch",
+      "country": "United Kingdom",
+      "startDate": "2027-07-16",
+      "endDate": "2027-07-18",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 6 – Oulton Park",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Oulton Park",
+      "country": "United Kingdom",
+      "startDate": "2027-07-30",
+      "endDate": "2027-08-01",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 7 – Thruxton",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Thruxton",
+      "country": "United Kingdom",
+      "startDate": "2027-08-06",
+      "endDate": "2027-08-08",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 8 – Cadwell Park",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Cadwell Park",
+      "country": "United Kingdom",
+      "startDate": "2027-08-28",
+      "endDate": "2027-08-30",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 9 – TT Circuit Assen",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "TT Circuit Assen",
+      "country": "Netherlands",
+      "startDate": "2027-09-17",
+      "endDate": "2027-09-19",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 10 – Donington Park GP",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Donington Park",
+      "country": "United Kingdom",
+      "startDate": "2027-10-01",
+      "endDate": "2027-10-03",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
+    },
+    {
+      "title": "Round 11 – Brands Hatch GP",
+      "series": "bsb",
+      "seriesLabel": "BSB",
+      "venue": "Brands Hatch",
+      "country": "United Kingdom",
+      "startDate": "2027-10-15",
+      "endDate": "2027-10-17",
+      "url": "https://www.britishsuperbike.com/calendar/2027",
+      "notes": "Provisional 2027 BSB calendar (britishsuperbike.com)."
     }
   ]
 }
