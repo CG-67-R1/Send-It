@@ -20,6 +20,7 @@
     "compare-coach-models": "node scripts/compareCoachModels.mjs",
     "build-rider-ai-knowledge": "node ../scripts/build-rider-ai-knowledge.mjs",
     "validate-packs": "node ../scripts/validate-packs.mjs",
+    "test-uk-bsb-2027": "node scripts/testUkBsb2027.mjs",
     "bootstrap-packs": "node ../scripts/bootstrap-region-packs.mjs",
     "migrate-au-pack": "node ../scripts/migrate-au-pack.mjs",
     "seed-pilot-packs": "node ../scripts/seed-pilot-packs.mjs",
